@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFC LDN — The Squad 26/27</title>
+<meta name="description" content="An unofficial, fan-made scrollytelling portrait of the Chelsea FC 2026/27 first team.">
+<meta name="theme-color" content="#07122B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="assets/lion-ldn.png" as="image">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Inter+Tight:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ── Tokens: OFF+BRAND. system, inverted to a dark canvas ─────────────────────
+   Parchment canvas  → --bg    #07122B  midnight blue (assets/flow.js fades to the same colour)
+   Ink text          → --ink   #F4F3EF  warm white (keeps the printed-stock warmth)
+   Ash hairlines     → --line  ink at 14%
+   Stone panel       → --panel #0C1A3A
+   Accent letters    → --gold  #DBA111  (the loader's gold)                       */
+:root{
+  --bg:#07122B; --ink:#F4F3EF; --dim:rgba(244,243,239,.56); --faint:rgba(244,243,239,.3);
+  --line:rgba(244,243,239,.14); --grid:rgba(244,243,239,.045); --panel:#0C1A3A;
+  --gold:#DBA111; --blue:#034694; --blue-lit:#2F7FE8;
+  --font:'Inter Tight',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --text-label:.6875rem; --text-body-sm:.9375rem; --text-body:1.125rem;
+  --text-subheading:2.125rem; --text-heading-sm:2.875rem; --text-heading:4.375rem;
+  --gutter:clamp(16px,3.2vw,46px);
+  --ease:cubic-bezier(.16,1,.3,1);
+  /* names the loader's stylesheet expects */
+  --rare:var(--gold); --canvas:#fff; --radius-tags:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior-x:none}
+html.lenis, html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--text-body-sm);line-height:1.4;letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--gold);color:#000}
+:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+
+/* ── Type primitives ─────────────────────────────────────────── */
+.label{font-size:var(--text-label);font-weight:500;letter-spacing:.05em;text-transform:uppercase;line-height:1.4;font-variant-numeric:tabular-nums}
+.gold{color:var(--gold)}
+.blue{color:var(--blue-lit)}
+.dim{color:var(--dim)}
+.display{font-weight:400;text-transform:uppercase;line-height:.8;letter-spacing:.006em}
+/* a masked line: the inner span slides up through it. The padding keeps accents (Á, Ê) from clipping at .8 leading */
+.ln{display:block;overflow:hidden;padding:.16em 0 .05em;margin:-.16em 0 -.05em}
+.ln > span{display:block;transform:translate3d(0,110%,0)}
+.rm .ln > span, .is-in .ln > span{transform:none}
+.link{display:inline-flex;align-items:center;gap:8px;padding:5px 0;border-radius:10px;font-size:var(--text-body-sm)}
+.link span{transition:transform .5s var(--ease)}
+.link::after{content:none}
+.link:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.link:hover span{transform:translateX(4px)}
+
+/* ── Nav (inside <main>, so it rides the loader's push) ──────── */
+.nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:20px var(--gutter);pointer-events:none}
+.nav > *{pointer-events:auto}
+.brand{font-family:'Gloock',Georgia,serif;font-size:1.375rem;letter-spacing:.03em;line-height:1}
+.nav-r{display:flex;gap:28px;align-items:center}
+/* bigger hit areas than they look: 44px tall, with no change to the layout */
+.brand{padding:11px 0;margin:-11px 0}
+.nav-r a.label,.nav-btn{padding:14px 8px;margin:-14px -8px;white-space:nowrap}
+/* with a larger text setting on a phone, a link drops to a second row rather than squeezing the others */
+.nav-r{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
+.nav-btn{font-size:var(--text-label);color:var(--dim);transition:color .3s}
+.nav-btn:hover{color:var(--gold)}
+html.rm-motion .nav-btn{display:none}
+/* the header steps aside while a full-screen photograph is behind it (assets/honours.js), unless it has focus */
+.nav{transition:opacity .35s ease}
+.nav-off .nav:not(:focus-within){opacity:0}
+.nav-off .nav:not(:focus-within) > *{pointer-events:none}
+.motion-off .cue i::after{animation-play-state:paused}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.nav-r .label{transition:color .3s}
+.nav-r a.label:hover{color:var(--gold)}
+.brand,.nav-r .label{transition:color .3s}
+.nav-ink .brand,.nav-ink .nav-r .label{color:#0A0A0A}
+
+/* ── One canvas behind the whole site. assets/scene.js changes its colour with the scroll;
+      the flow field and the dots (assets/flow.js, assets/dots.js) sit on it ── */
+.page-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(58% 62% at 50% 46%,var(--glow,#0B1A3C),var(--wall,#07122B))}
+main{position:relative;z-index:1}
+.flow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;opacity:.8}
+.dots{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.dots.over{z-index:2}
+html.ld-hold .dots, html.ld-hold .flow{opacity:0}
+/* the field steps back while a trophy's name is up (set by assets/honours.js) */
+html.field-quiet .dots, html.field-quiet .flow{filter:opacity(var(--field,1))}
+
+/* ── Hero: the lion on the plain page colour ── */
+.hero{position:relative;height:170svh}
+.h-stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.h-stage{cursor:pointer}
+.h-title{position:absolute;left:0;right:0;bottom:clamp(40px,6svh,64px);z-index:2;padding:0 var(--gutter);text-align:center;font-family:'Gloock',Georgia,serif;font-weight:400;font-size:clamp(2.75rem,6.2vw,6.25rem);line-height:1;letter-spacing:-.012em;pointer-events:none}
+.h-title .ln{display:inline-block;vertical-align:top;padding:.1em .04em .14em;margin:-.1em -.04em -.14em}
+.h-foot{position:absolute;right:var(--gutter);bottom:30px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+.h-note{display:none}
+.cue{display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
+.cue i{display:block;width:1px;height:28px;background:var(--line);position:relative;overflow:hidden}
+.cue i::after{content:"";position:absolute;inset:0;background:var(--gold);animation:cue 2.4s var(--ease) infinite}
+@keyframes cue{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+/* entrance after the loader's push */
+html.ld-hold .h-title, html.ld-hold .h-foot{opacity:0}
+html.hero-in .h-title .ln > span{animation:rise 1.25s var(--ease) backwards;animation-delay:calc(var(--d,0) * 120ms + 600ms)}
+html.hero-in .h-foot{animation:fade 1.2s var(--ease) backwards 1.5s}
+.hero .ln > span{transform:none}
+@keyframes rise{from{transform:translate3d(0,110%,0)}}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+
+/* ── The word: pinned and huge, with the roster rising up over it ── */
+.blues{position:relative}
+.b-word{position:sticky;top:0;height:100svh;display:grid;place-items:center;z-index:0;pointer-events:none;overflow:hidden}
+.b-text{font-family:'Gloock',Georgia,serif;font-size:clamp(4.5rem,21.4vw,27.5rem);line-height:1;letter-spacing:-.018em;white-space:nowrap}
+
+/* ── Slab: the film, opening to full bleed ───────────────────── */
+.slab{position:relative;height:270vh}
+.slab-pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.slab-fig{position:absolute;inset:0;clip-path:inset(16% 24% 16% 24%)}
+.slab-fig video{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.25)}
+.slab-fig::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 30%,rgba(0,0,0,.55))}
+.slab-ui{position:absolute;inset:0;padding:96px var(--gutter) 30px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.slab-ui .row{display:flex;justify-content:space-between}
+
+/* ── Roster: a card stack. One photo faces you, the rest stand behind it as strips ── */
+.roster{position:relative;z-index:1;margin-top:-58svh}
+.r-pin{position:sticky;top:0;height:100svh;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.r-pin.is-drag{cursor:grabbing}
+.r-stage{position:absolute;inset:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 min(6vw,90px),#000 calc(100% - min(6vw,90px)),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 min(6vw,90px),#000 calc(100% - min(6vw,90px)),transparent 100%)}
+.r-title{position:absolute;left:0;right:0;top:var(--title-top,96px);z-index:201;text-align:center;font-family:'Gloock',Georgia,serif;font-weight:400;font-size:var(--title-size,3rem);line-height:1;letter-spacing:.01em;pointer-events:none}
+.rc{position:absolute;left:50%;top:var(--cy);width:var(--cw);height:var(--ch);margin:calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);background:var(--panel);visibility:hidden;cursor:pointer;display:block;text-align:left;overflow:hidden}
+.rc.is-front{cursor:grab}
+.r-pin.is-drag .rc{cursor:grabbing}
+.rc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.rc-shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.rc:focus-visible{outline:0}
+.rc:focus-visible::after{content:"";position:absolute;inset:0;border:1px solid var(--gold);border-radius:inherit;pointer-events:none}
+/* a card with no photo yet */
+.rc.is-blank{background:#141413}
+/* the name: small, lowercase, in the logo's font, next to the player */
+.r-name{position:absolute;left:0;top:0;width:0;height:0;z-index:205;pointer-events:none;
+  font-family:'Gloock',Georgia,serif;font-size:var(--name-fs,1.1875rem);font-weight:400;line-height:1.2;letter-spacing:.02em;white-space:nowrap;text-transform:lowercase;color:#fff;
+  text-shadow:0 0 14px rgba(0,0,0,.8),0 1px 3px rgba(0,0,0,.65);opacity:0;transition:opacity .18s ease}
+.r-name.is-on{opacity:1;transition:opacity .5s ease .1s}
+.r-name span{position:absolute;left:0;top:0;display:flex;flex-direction:column}
+.r-name.is-dark{color:#0A0A0A;text-shadow:none}
+.r-name b,.r-name i{font-weight:400;font-style:normal}
+.r-name i{opacity:.86}
+.r-foot{position:absolute;left:var(--gutter);right:var(--gutter);bottom:46px;z-index:201;display:flex;gap:19px;pointer-events:none}
+.r-foot > :last-child{margin-left:auto}
+.r-prog{position:absolute;left:var(--gutter);right:var(--gutter);bottom:30px;height:1px;background:var(--line);z-index:201;overflow:hidden}
+.r-prog i{position:absolute;top:0;bottom:0;left:0;width:calc(100% / var(--cards,20));background:var(--gold)}
+
+/* ── Honours: one long chapter per trophy, on the shared canvas (assets/honours.js) ── */
+.honours{position:relative;height:calc(100svh + 3 * 300svh + 280svh);z-index:3}
+.hn-pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.hn-chapters{position:absolute;inset:0}
+.hc{position:absolute;inset:0;overflow:hidden;visibility:hidden;color:var(--text)}
+.hc-script{position:absolute;left:0;right:0;top:50%;font-family:'Gloock',Georgia,serif;font-weight:400;font-size:clamp(4.5rem,13.6vw,15.625rem);line-height:1.04;letter-spacing:-.018em;color:var(--ink);white-space:nowrap}
+.hc-script span{display:block;width:max-content;margin:0 auto;will-change:transform}
+.hc-script span + span{color:var(--accent)}
+.hc-year{position:absolute;right:var(--gutter);top:clamp(64px,10svh,92px);font-family:'Gloock',Georgia,serif;font-size:clamp(2.5rem,5.4vw,5.75rem);line-height:1;letter-spacing:-.01em;color:color-mix(in srgb,var(--text) 62%,transparent)}
+.hc-row{position:absolute;inset:0;visibility:hidden}
+.hc-card{position:absolute;left:0;margin:0;aspect-ratio:3/2;overflow:hidden;will-change:transform}
+.hc-card.high{top:8svh}
+.hc-card.low{bottom:8svh}
+.hc-card img{width:100%;height:100%;object-fit:cover;display:block}
+/* what's going on in each photo: a plain line along its bottom edge */
+.hc-cap{position:absolute;left:0;right:0;bottom:0;padding:48px 18px 14px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.66));color:#fff;font-size:var(--text-body-sm);line-height:1.3;text-wrap:balance}
+/* ...and under the place name on the full-screen photo */
+.hc-fcap{position:absolute;left:var(--gutter);top:calc(clamp(58px,8svh,80px) + clamp(1.875rem,4.4vw,4.75rem) * 1.04 + 14px);max-width:min(36vw,26rem);font-size:var(--text-body-sm);line-height:1.35;font-weight:500;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 16px rgba(0,0,0,.7),0 0 32px rgba(0,0,0,.45);opacity:0;z-index:0}
+.hc-fcap::before{content:"";position:absolute;inset:-18px -28px;z-index:-1;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none}
+.hc-full{position:absolute;inset:0;margin:0;overflow:hidden;visibility:hidden;will-change:clip-path}
+.hc-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hc-full::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 32%,rgba(0,0,0,0) 48%,rgba(0,0,0,.78));opacity:var(--shade,0);pointer-events:none}
+.hc-head{position:absolute;inset:0;margin:0;font-family:'Gloock',Georgia,serif;font-weight:400;font-size:clamp(3.25rem,10.4vw,12.25rem);line-height:1.04;letter-spacing:-.018em;color:var(--ink);pointer-events:none}
+.hc-head span{position:absolute;white-space:nowrap;opacity:0}
+.hc-head .top{left:var(--gutter);top:clamp(52px,7svh,72px)}
+.hc-head .bot{right:var(--gutter);bottom:clamp(30px,5svh,50px)}
+.hc-body{position:absolute;right:var(--gutter);top:calc(63svh + 14px);width:min(25vw,330px);font-size:var(--text-body-sm);line-height:1.35;text-align:right;opacity:0}
+.hc-over{position:absolute;inset:0;visibility:hidden;color:#fff}
+.hc-place,.hc-date{position:absolute;top:clamp(58px,8svh,80px);font-family:'Gloock',Georgia,serif;font-size:clamp(1.875rem,4.4vw,4.75rem);line-height:1.04;letter-spacing:-.01em}
+.hc-place{left:var(--gutter)}
+.hc-date{right:var(--gutter)}
+.hc-stat{position:absolute;display:flex;flex-direction:column;gap:6px;opacity:0}
+.hc-stat b{font-family:'Gloock',Georgia,serif;font-weight:400;font-size:clamp(3.5rem,8.6vw,9.375rem);line-height:1;letter-spacing:-.02em;color:#fff}
+.hc-stat.s1{left:var(--gutter);bottom:clamp(40px,8svh,70px)}
+.hc-stat.s2{left:50%;bottom:clamp(40px,8svh,70px);transform:translateX(-50%);align-items:center}
+.hc-stat.s3{right:var(--gutter);bottom:clamp(40px,8svh,70px);align-items:flex-end}
+.hc-lab{font-family:'Gloock',Georgia,serif;font-size:clamp(1.375rem,2.3vw,2.5rem);line-height:1.1;letter-spacing:-.005em;color:rgba(255,255,255,.8);max-width:30vw;text-wrap:balance}
+.hc-stat.s2 .hc-lab{text-align:center}
+.hc-stat.s3 .hc-lab{text-align:right}
+/* the sides beaten on the way (Champions League) */
+.hc-beat{position:absolute;left:var(--gutter);right:var(--gutter);bottom:clamp(40px,8svh,70px)}
+.hc-beat > .label{margin:0 0 14px;color:rgba(255,255,255,.72);opacity:0}
+.hc-beat ol{list-style:none;margin:0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.34);display:flex;justify-content:space-between;gap:clamp(14px,1.6vw,28px)}
+.hc-beat li{display:flex;flex-direction:column;gap:8px;opacity:0}
+.hc-beat li .label{color:rgba(255,255,255,.64)}
+.hc-beat li b{font-family:'Gloock',Georgia,serif;font-weight:400;font-size:clamp(1.25rem,1.95vw,2.25rem);line-height:1.08;letter-spacing:-.008em;white-space:nowrap}
+.hn-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* ── The finish, inside the same pinned stage: the crumpled paper lands exactly on .hn-photo ── */
+.hn-finale{--ft:clamp(2.75rem,6.2vw,6.25rem);--fc:clamp(1.125rem,1.5vw,1.625rem);--pt:clamp(64px,9svh,84px);--pb:clamp(20px,3.4svh,32px);--fg:clamp(14px,2.4svh,24px);
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--fg);padding:var(--pt) var(--gutter) var(--pb);visibility:hidden}
+.hn-fhead{position:relative;width:100%;text-align:center}
+.hn-fhead .label{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.hn-title{font-family:'Gloock',Georgia,serif;font-weight:400;font-size:var(--ft);line-height:1.12;letter-spacing:-.012em}
+.hn-photo{margin:0;flex:none;aspect-ratio:16/9;width:min(100%,calc((100svh - var(--pt) - var(--pb) - var(--fg) * 2 - var(--ft) * 1.12 - var(--fc) * 1.3) * 16 / 9));opacity:0}
+/* the line under the squad photo; it fades in with the photo */
+.hn-cap{font-family:'Gloock',Georgia,serif;font-size:var(--fc);line-height:1.3;letter-spacing:-.005em;color:var(--dim);text-align:center;opacity:0}
+.hn-photo img{width:100%;height:100%;object-fit:cover}
+/* the crests: sits right under the squad photo (its pull-up is set by assets/honours.js) */
+.c-sec{position:relative;z-index:4;margin:0 var(--gutter);padding-top:clamp(46px,8svh,76px)}
+.c-head{display:flex;justify-content:space-between;gap:19px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.c-head .label{font-size:var(--text-label)}
+.hint-touch{display:none}
+@media (hover:none){.hint-hover{display:none}.hint-touch{display:inline}}
+.c-row{padding:clamp(32px,5svh,52px) 0 56px;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(20px,3.2vw,46px)}
+.cr{position:relative;flex:none;width:clamp(58px,5.2vw,78px);aspect-ratio:1;cursor:pointer;--p:0;--ox:50%;--oy:50%}
+.cr:focus-visible{outline:1px solid var(--gold);outline-offset:6px;border-radius:50%}
+.cr canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the real crest opens from where the pointer came in, and lifts as it does */
+.cr img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;pointer-events:none;
+  clip-path:circle(calc(var(--p) * 150%) at var(--ox) var(--oy));transform:scale(calc(1 + var(--p) * .85))}
+footer{margin:0 var(--gutter);padding:19px 0 30px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr auto;gap:19px;color:var(--dim)}
+footer .link{font-size:var(--text-label);padding:14px 0;margin:-14px 0}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width:1099px){
+  .c-row{display:grid;grid-template-columns:repeat(5,minmax(0,78px));justify-content:center;gap:clamp(18px,3.4vw,30px) clamp(14px,3.4vw,30px)}
+  .cr{width:auto}
+}
+@media (max-width:899px){
+  .nav-r .hide-s{display:none}
+  .nav-r{gap:18px}
+  .h-title{font-size:min(12.4vw,5.25rem);bottom:112px}
+  .h-foot{left:0;right:0;bottom:24px}
+  .h-note{display:block}
+  .hc-script{font-size:16vw}
+  .hc-head{font-size:clamp(2.625rem,12.6vw,6rem)}
+  .hc-body{width:62vw;top:auto;bottom:clamp(96px,14svh,130px)}
+  .hc-card.high{top:15svh}
+  .hc-card.low{bottom:18svh}
+  .hc-stat b{font-size:clamp(2.625rem,12.4vw,5rem)}
+  .hc-stat.s2{left:auto;right:var(--gutter);bottom:clamp(150px,22svh,190px);transform:none;align-items:flex-end}
+  .hc-stat.s3{right:var(--gutter);bottom:clamp(40px,7svh,60px)}
+  .hc-stat.s1{bottom:clamp(40px,7svh,60px)}
+  .hc-cap{padding:36px 12px 10px;font-size:.8125rem}
+  .hc-fcap{max-width:none;right:var(--gutter);font-size:.875rem}
+  .hc-lab{font-size:clamp(.9375rem,4.4vw,1.25rem);max-width:44vw}
+  .hc-stat.s2 .hc-lab{text-align:right}
+  .hc-beat{bottom:clamp(32px,6svh,52px)}
+  .hc-beat ol{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;padding-top:14px}
+  .hc-beat li{gap:4px}
+  .hc-beat li:last-child{grid-column:1 / -1}
+  .hc-beat li b{font-size:clamp(1.0625rem,5vw,1.375rem);white-space:normal}
+  .slab-fig{clip-path:inset(22% 8% 22% 8%)}
+  .r-foot{bottom:44px}
+  .r-foot .hide-s{display:none}
+  .hn-fhead .label{position:static;transform:none;margin-bottom:12px}
+  .hn-title{font-size:min(12.4vw,5.25rem)}
+  footer{grid-template-columns:1fr}
+}
+
+/* ── Loader (unchanged look; drawn by assets/loader.js) ──────── */
+html.is-loading{overflow:hidden}
+.loader{position:fixed;inset:0;z-index:100;background:#02060f;color:var(--canvas);overflow:hidden;will-change:transform}
+.ld-cv{position:absolute;inset:0;display:block}
+.ld-hud{position:absolute;inset:0;pointer-events:none;font-size:var(--text-label);font-weight:500;letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.ld-hud p{display:flex;flex-direction:column;gap:4px}
+.ld-tl{position:absolute;left:var(--gutter);top:24px}
+.ld-tl b{font-family:'Gloock',Georgia,serif;font-weight:400;font-size:1.375rem;letter-spacing:.03em;text-transform:none}
+.ld-bar{position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(255,255,255,.06)}
+.ld-bar i{display:block;height:100%;background:var(--rare);transform-origin:0 50%;transform:scaleX(0)}
+.ld-skip{position:absolute;right:var(--gutter);bottom:24px;font-family:var(--font);font-size:var(--text-label);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);background:rgba(255,255,255,.06);border-radius:var(--radius-tags);padding:7px 15px;transition:background .2s,color .2s}
+.ld-skip:hover{background:var(--canvas);color:#000}
+
+/* ── Reduced motion: no pinning, everything in flow ──────────── */
+.rm .hero{height:100svh}
+.rm .slab{height:auto}
+.rm .slab-pin{position:relative;height:auto;aspect-ratio:16/9}
+.rm .slab-fig{clip-path:none}
+.rm .roster{height:auto!important;margin-top:0}
+.rm .b-word{position:relative;height:auto;padding:96px 0}
+.rm .r-stage{-webkit-mask-image:none;mask-image:none}
+.rm .slab-fig video{transform:none}
+.rm .r-pin{position:static;height:auto;overflow:visible;cursor:auto;padding:76px 0}
+.rm .r-title{position:static;margin-bottom:30px}
+.rm .r-stage{position:relative;inset:auto;display:flex;gap:15px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--gutter);--cw:min(84vw,860px);--ch:calc(var(--cw) * .72)}
+.rm .rc{position:relative;left:auto;top:auto;margin:0;flex:0 0 var(--cw);visibility:visible;scroll-snap-align:center;border-radius:20px}
+.rm .r-prog{display:none}
+.rm .r-foot{position:static;margin:19px var(--gutter) 0}
+.rm #r-name{display:none}
+.rm .rc .r-name{top:auto;bottom:14px;left:16px;width:auto;height:auto;opacity:1;display:flex;flex-direction:column;gap:.55em}
+.rm .rc .r-name span{position:static}
+</style>
+</head>
+<body>
+
+<!-- Loader: ~6 s motion study of the lion (drawn by assets/loader.js, loaded after <main>) -->
+<div class="loader" id="loader" role="status" aria-label="Loading CFC LDN">
+  <canvas class="ld-cv" aria-hidden="true"></canvas>
+  <div class="ld-hud" aria-hidden="true">
+    <p class="ld-tl"><b>CFC LDN</b></p>
+    <div class="ld-bar"><i></i></div>
+  </div>
+  <button class="ld-skip" type="button">Skip intro</button>
+</div>
+
+<div class="page-bg" aria-hidden="true"></div>
+<canvas class="flow" id="flow" aria-hidden="true"></canvas>
+<canvas class="dots" id="dots" aria-hidden="true"></canvas>
+
+<main id="top">
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="CFC LDN, back to top">CFC LDN</a>
+    <nav class="nav-r" aria-label="Primary">
+      <span class="label dim hide-s">Unofficial fan edition</span>
+      <a class="label" href="#squad">The Squad</a>
+      <a class="label" href="#honours">Honours</a>
+      <button class="nav-btn label" id="motion-btn" type="button">Pause<span class="hide-s"> motion</span></button>
+    </nav>
+  </header>
+
+  <!-- HERO ─────────────────────────────────────────── -->
+  <section class="hero" aria-label="This is Chelsea">
+    <div class="h-stage" id="h-stage">
+      <h1 class="h-title" aria-label="This is Chelsea">
+        <span class="ln" style="--d:0"><span>This is</span></span>
+        <span class="ln" style="--d:1"><span class="gold">Chelsea</span></span>
+      </h1>
+      <div class="h-foot">
+        <p class="label dim h-note">Unofficial fan edition</p>
+        <a class="cue label" href="#squad" aria-label="Scroll down">Scroll <i></i></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE WORD + ROSTER ─────────────────────────────── -->
+  <div class="blues">
+    <div class="b-word" aria-hidden="true"><p class="b-text">The Blues</p></div>
+  <section class="roster" id="squad" aria-labelledby="r-title">
+    <div class="r-pin" id="r-pin">
+      <h2 class="r-title" id="r-title">Meet the Men in Blue</h2>
+      <div class="r-stage" id="r-stage"></div>
+      <div class="r-foot" aria-hidden="true">
+        <p class="label hide-s">(01) &nbsp;The squad</p>
+        <p class="label r-count"><b class="gold" id="r-cur">01</b> <span class="dim">/ <span id="r-tot">18</span></span></p>
+      </div>
+      <div class="r-prog" aria-hidden="true"><i id="r-bar"></i></div>
+      <p class="r-name" id="r-name" aria-live="polite"></p>
+    </div>
+  </section>
+  </div>
+
+  <!-- SLAB ─────────────────────────────────────────── -->
+  <section class="slab" aria-label="Stamford Bridge">
+    <div class="slab-pin">
+      <figure class="slab-fig">
+        <video id="m-film" muted loop playsinline autoplay preload="metadata" poster="assets/video/matchday-poster.jpg" aria-label="Chelsea players in action, filmed at pitch level">
+          <source src="assets/video/matchday-sm.mp4" type="video/mp4" media="(max-width:899px)">
+          <source src="assets/video/matchday.mp4" type="video/mp4">
+        </video>
+      </figure>
+      <div class="slab-ui">
+        <div class="row"><p class="label">(02) &nbsp;Matchday</p><p class="label">London SW6</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONOURS ──────────────────────────────────────── -->
+  <section class="honours" id="honours" aria-labelledby="hn-sum-title">
+    <!-- the same story in plain text, for screen readers (filled by assets/honours.js); the animated version is hidden from them -->
+    <div class="sr-only" id="hn-sum"><h2 id="hn-sum-title">Honours</h2></div>
+    <div class="hn-pin">
+      <div class="hn-chapters" aria-hidden="true"></div>
+      <div class="hn-finale" aria-label="Full time">
+        <div class="hn-fhead">
+          <p class="label">(03) &nbsp;Full time</p>
+          <h2 class="hn-title">London is <span class="blue">Blue</span></h2>
+        </div>
+        <figure class="hn-photo"><img src="assets/scenes/squad.jpg?v=2" srcset="assets/scenes/squad-sm.jpg?v=2 760w, assets/scenes/squad.jpg?v=2 1920w" sizes="100vw" alt="The 2026/27 Chelsea first-team squad and staff posed in three rows outside the training ground" loading="lazy"></figure>
+        <p class="hn-cap">Your 2026/27 London Blues</p>
+      </div>
+      <canvas class="hn-canvas" role="img" aria-label="A photograph crumpling into a paper ball and opening out into the squad photo"></canvas>
+    </div>
+  </section>
+
+  <section class="c-sec" aria-labelledby="c-title">
+  <div class="c-head">
+    <h2 class="label" id="c-title">(04) &nbsp;The crests, 1905–2026</h2>
+    <p class="label dim"><span class="hint-hover">Hover over a crest to open it</span><span class="hint-touch">Tap a crest to open it</span></p>
+  </div>
+  <div class="c-row">
+    <div class="cr" data-crest="1905" tabindex="0" role="img" aria-label="Chelsea crest, 1905"><canvas aria-hidden="true"></canvas><img src="assets/crests/1905.svg" alt="" decoding="async" loading="lazy"></div>
+    <div class="cr" data-crest="1905-1952" tabindex="0" role="img" aria-label="Chelsea crest, 1905 to 1952"><canvas aria-hidden="true"></canvas><img src="assets/crests/1905-1952.svg" alt="" decoding="async" loading="lazy"></div>
+    <div class="cr" data-crest="1952-1953" tabindex="0" role="img" aria-label="Chelsea crest, 1952 to 1953"><canvas aria-hidden="true"></canvas><img src="assets/crests/1952-1953.svg" alt="" decoding="async" loading="lazy"></div>
+    <div class="cr" data-crest="1953-1964" tabindex="0" role="img" aria-label="Chelsea crest, 1953 to 1964"><canvas aria-hidden="true"></canvas><img src="assets/crests/1953-1964.svg" alt="" decoding="async" loading="lazy"></div>
+    <div class="cr" data-crest="1967-1986" tabindex="0" role="img" aria-label="Chelsea crest, 1967 to 1986"><canvas aria-hidden="true"></canvas><img src="assets/crests/1967-1986.svg" alt="" decoding="async" loading="lazy"></div>
+    <div class="cr" data-crest="1986-1995" tabindex="0" role="img" aria-label="Chelsea crest, 1986 to 1995"><canvas aria-hidden="true"></canvas><img src="assets/crests/1986-1995.svg" alt="" decoding="async" loading="lazy"></div>
+    <div class="cr" data-crest="1995-1997" tabindex="0" role="img" aria-label="Chelsea crest, 1995 to 1997"><canvas aria-hidden="true"></canvas><img src="assets/crests/1995-1997.svg" alt="" decoding="async" loading="lazy"></div>
+    <div class="cr" data-crest="2003-2005" tabindex="0" role="img" aria-label="Chelsea crest, 2003 to 2005"><canvas aria-hidden="true"></canvas><img src="assets/crests/2003-2005.svg" alt="" decoding="async" loading="lazy"></div>
+    <div class="cr" data-crest="2005-2026" tabindex="0" role="img" aria-label="Chelsea crest, 2005 to 2026"><canvas aria-hidden="true"></canvas><img src="assets/crests/2005-2026.svg" alt="" decoding="async" loading="lazy"></div>
+    <div class="cr" data-crest="2026" tabindex="0" role="img" aria-label="Chelsea crest, 2026"><canvas aria-hidden="true"></canvas><img src="assets/crests/2026.svg" alt="" decoding="async" loading="lazy"></div>
+  </div>
+  </section>
+
+  <footer>
+    <p class="label">CFC LDN — unofficial fan project. Not affiliated with Chelsea FC.</p>
+    <p class="label">Photography, film and crests © respective owners.</p>
+    <a class="link label" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+</main>
+
+<!-- The loader runs after <main> exists so its push can slide the page in beneath it. -->
+<script src="assets/loader.js?v=14"></script>
+<script src="assets/scene.js?v=1"></script>
+<script src="assets/flow.js?v=5"></script>
+<script src="assets/dots.js?v=10"></script>
+<script src="assets/honours.js?v=21"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+/* The stack, in shirt-number order.
+   who  = [name, shirt number, country], shown whenever the photo is facing you.
+   at   = where the name sits, as a fraction of the full photo [x, y]. side:'l' puts it left of that point.
+          A player can have their own { at, side } as a fourth item. dark:true sets black letters, for a pale spot.
+   fs   = letter size for a name that needs to be smaller, e.g. .85 is 85%. */
+const P = 'assets/players/';
+const CARDS = [
+  {file:'01-martinez',  w:1800, focus:'52% 50%', who:[['Emi Martínez',1,'Argentina']],       at:[.67,.3]},
+  {file:'03-fofana',    w:1800, focus:'45% 50%', who:[['Wesley Fofana',3,'France']],      at:[.69,.27]},
+  {file:'05-lacroix',   w:1800, focus:'70% 50%', who:[['Maxence Lacroix',5,'France']],    at:[.66,.2]},
+  {file:'06-colwill',   w:1800, focus:'55% 50%', who:[['Levi Colwill',6,'England']],       at:[.63,.24]},
+  {file:'07-neto',      w:1800, focus:'50% 50%', who:[['Pedro Neto',7,'Portugal']],         at:[.46,.2], side:'l'},
+  {file:'08-fernandez', w:1800, focus:'20% 50%', who:[['Enzo Fernández',8,'Argentina']],     at:[.33,.3], side:'l'},
+  {file:'09-joao-pedro', w:1800, focus:'62% 50%', who:[['João Pedro',9,'Brazil']],         at:[.5,.16], side:'l'},
+  {file:'10-palmer',    w:1800, focus:'40% 50%', who:[['Cole Palmer',10,'England']],        at:[.7,.655]},
+  {file:'14-henderson', w:1800, focus:'25% 50%', who:[['Jordan Henderson',14,'England']],   at:[.56,.2]},
+  {file:'17-rogers',    w:1400, focus:'46% 50%', who:[['Morgan Rogers',17,'England']],      at:[.61,.11]},
+  {file:'18-welbeck',   w:1800, focus:'75% 50%', who:[['Danny Welbeck',18,'England']],      at:[.755,.42], fs:.84},
+  {file:'21-hato',      w:1800, focus:'55% 50%', who:[['Jorrel Hato',21,'Netherlands']],        at:[.62,.26]},
+  {file:'24-james-a',   w:1800, focus:'30% 50%', who:[['Reece James',24,'England']],        at:[.6,.22]},
+  {file:'25-caicedo-49-garnacho', w:1800, focus:'55% 50%', who:[['Moisés Caicedo',25,'Ecuador',{at:[.235,.45],side:'l',fs:.8}],['Alejandro Garnacho',49,'Argentina',{at:[.665,.2],fs:.82}]]},
+  {file:'34-acheampong',w:1800, focus:'50% 50%', who:[['Josh Acheampong',34,'England']],    at:[.56,.15]},
+  {file:'39-penders',   w:1400, focus:'50% 45%', who:[['Mike Penders',39,'Belgium']],       at:[.65,.72]},
+  {file:'41-estevao-a', w:1400, focus:'64% 50%', who:[['Estêvão',41,'Brazil']],            at:[.3,.845], dark:true},
+  {file:'45-lavia',     w:1800, focus:'50% 50%', who:[['Roméo Lavia',45,'Belgium']],        at:[.35,.13], side:'l'},
+];
+const nameHTML = card => card.who.map(([name, no, country]) => `<span><b>${esc(name)} #${no}</b><i>${esc(country)}</i></span>`).join('');
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) root.classList.add('rm');
+const $ = (s, c = document) => c.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const smooth = x => (x = clamp01(x), x * x * (3 - 2 * x));
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ── The stack ──────────────────────────────────────────────── */
+const $stage = $('#r-stage');
+$stage.innerHTML = CARDS.map((c, i) => {
+  const names = c.who.map(w => w[0]).join(' and ');
+  const media = c.file
+    ? `<img src="${P + c.file}.jpg" srcset="${P + c.file}-sm.jpg 760w, ${P + c.file}.jpg ${c.w}w" sizes="(max-width:899px) 90vw, 60vw"
+        alt="${esc(names)} playing for Chelsea" style="object-position:${c.focus}" draggable="false" decoding="async">`
+    : '';
+  return `<button class="rc${c.file ? '' : ' is-blank'}" type="button" data-i="${i}" tabindex="-1"
+      aria-label="${esc(names)}${c.file ? '' : ', no photo yet'}">${media}<span class="rc-shade"></span></button>`;
+}).join('');
+const RC = [...$stage.children].map((el, i) => ({ el, img: el.querySelector('img'), shade: el.querySelector('.rc-shade'), card: CARDS[i], shown: false }));
+const N = RC.length;
+$('#r-tot').textContent = pad(N);
+
+/* ── Layout: sizes taken from the reference (photo 60% of the width, 4:3,
+      each strip 4.4% of the photo wide, each 5.85% shorter than the last) ── */
+const $roster = $('#squad'), $pin = $('#r-pin'), $bar = $('#r-bar'), $cur = $('#r-cur'), $name = $('#r-name');
+const TAPER = .0585, SCROLL_TURN = 3;
+const mod = x => ((x % N) + N) % N;
+const circ = d => mod(d + N / 2) - N / 2;          // shortest signed distance around the circle
+const pinned = r => r.top <= 1 && r.bottom >= innerHeight - 1;
+let W = 0, H = 0, S = 0, R = 0, step = 0, cardCy = 0, trackW = 0;
+let last = null, spreadLast = -1, activeI = -1, shownI = -1;
+function layout(){
+  const vw = innerWidth, vh = innerHeight, mobile = vw < 900;
+  const titleSize = mobile ? 30 : Math.min(54, Math.max(34, vw * .036));
+  const top = mobile ? 72 : 84, floor = mobile ? 160 : 84, gap = mobile ? 15 : 19;   // on phones the name sits under the photo, so leave room for it
+  const room = vh - top - floor - titleSize - gap;
+  if (mobile){ W = vw * .84; H = Math.min(W * 1.2, room); }
+  else { H = Math.min(room, vw * .6 / 1.335); W = H * 1.335; }
+  S = W * (mobile ? .042 : .044); R = Math.min(22, W * .024);
+  const start = top + Math.max(0, (room - H) / 2);
+  cardCy = start + titleSize + gap + H / 2;
+  const s = $roster.style;
+  s.setProperty('--cw', W + 'px'); s.setProperty('--ch', H + 'px');
+  s.setProperty('--cy', cardCy + 'px');
+  s.setProperty('--name-fs', (mobile ? 16 : Math.min(20, Math.max(17, vw * .0135))) / 16 + 'rem');
+  s.setProperty('--title-top', start + 'px'); s.setProperty('--title-size', titleSize + 'px');
+  s.setProperty('--cards', N);
+  // scrolling down turns a few photos and moves on; the rest of the squad is a sideways swipe away
+  step = Math.max(1, vh * .3);
+  s.height = (vh + SCROLL_TURN * step + vh * .08) + 'px';
+  trackW = $bar.parentElement.clientWidth;
+  $bar.style.boxShadow = `${-trackW}px 0 0 var(--gold)`;
+  if (shownI >= 0) placeName();
+  last = null;
+}
+
+/* Every card owns a window on screen. The windows share one line of boundaries, so
+   as the position moves the boundary wipes across the middle and the strips shuffle
+   along behind it: nothing ever pops, and no card needs to overlap another. */
+function place(c, d, spread){
+  const a = Math.abs(d), Ss = S * spread;
+  const X = u => { const m = Math.abs(u); return m < .5 ? u * W : Math.sign(u) * (W / 2 + (m - .5) * Ss); };
+  let L = X(d - .5), Rr = X(d + .5);
+  // the inner edge tucks under its neighbour, so strips show rounded corners on the outside only
+  const e = R * Math.min(1, a);
+  if (d < 0) Rr += e; else if (d > 0) L -= e;
+  const w = Math.min(W, Rr - L), h = H * (1 - TAPER * a * spread);
+  const vis = w > .5 && Math.abs((L + Rr) / 2) - w / 2 < innerWidth / 2 + 4;
+  if (vis !== c.shown){ c.el.style.visibility = vis ? 'visible' : 'hidden'; c.shown = vis; }
+  if (!vis) return;
+  const sx = ((W - w) / 2).toFixed(2), sy = ((H - h) / 2).toFixed(2);
+  c.el.style.transform = `translate3d(${((L + Rr) / 2).toFixed(2)}px,0,0)`;
+  c.el.style.clipPath = `inset(${sy}px ${sx}px ${sy}px ${sx}px round ${R.toFixed(1)}px)`;
+  c.el.style.zIndex = 100 - Math.round(a * 10);
+  c.shade.style.opacity = Math.min(.26, a * .05).toFixed(3);
+  // on very wide screens the far strip can show: fade it where the circle joins up
+  const seam = clamp01(N / 2 - a);
+  c.el.style.opacity = seam < 1 ? seam.toFixed(3) : '';
+}
+
+/* each name sits at a set point on the photo, wherever the crop puts that point */
+function placeName(){
+  const c = RC[shownI], card = c.card, mobile = innerWidth < 900;
+  $name.classList.toggle('is-dark', !!card.dark && !mobile);
+  $name.innerHTML = nameHTML(card);
+  const ox = (innerWidth - W) / 2, oy = cardCy - H / 2, inset = 14;
+  const nw = c.img && c.img.naturalWidth || 3, nh = c.img && c.img.naturalHeight || 2;
+  const s = Math.max(W / nw, H / nh), dw = nw * s, dh = nh * s;
+  const [fx, fy] = card.focus.split(' ').map(parseFloat);
+  let under = H + 12;
+  [...$name.children].forEach((el, i) => {
+    const own = card.who[i][3] || card;
+    el.style.fontSize = own.fs && !mobile ? own.fs + 'em' : '';
+    const tw = el.offsetWidth, th = el.offsetHeight;
+    let x = own.at[0] * dw - (dw - W) * fx / 100, y = own.at[1] * dh - (dh - H) * fy / 100 - th / 2;
+    if (own.side === 'l') x -= tw; else if (own.side === 'c') x -= tw / 2;
+    x = Math.max(inset, Math.min(W - tw - inset, x));
+    y = Math.max(inset, Math.min(H - th - inset, y));
+    // phones crop too tightly to fit a name beside the body: it sits just under the photo instead
+    // (a second player's name goes on the right, a line lower)
+    if (mobile){ x = i ? W - tw - 2 : 2; y = under; under += th + 6; }
+    el.style.transform = `translate3d(${(ox + x).toFixed(1)}px,${(oy + y).toFixed(1)}px,0)`;
+  });
+}
+RC.forEach((c, i) => { if (c.img) c.img.addEventListener('load', () => { if (shownI === i) placeName(); }); });
+
+/* ── Position = how far down the page + how far sideways.
+      Down passes through quickly, turning a few photos. Sideways has no ends: it just keeps going round. ── */
+const topOfRoster = () => $roster.getBoundingClientRect().top + scrollY;
+let sp = 0, spLast = 0, offs = 0, offT = 0, lastT = 0, lastInput = 0, dragging = false, touching = false;
+addEventListener('touchstart', () => { touching = true; }, { passive: true });
+addEventListener('touchend', () => { touching = false; lastInput = performance.now(); }, { passive: true });
+addEventListener('touchcancel', () => { touching = false; }, { passive: true });
+function tick(){
+  const r = $roster.getBoundingClientRect(), vh = innerHeight, now = performance.now();
+  if (!vh) return;   // a hidden frame has no height to measure against
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  if (r.bottom < -40 || r.top > vh + 40) return;
+  sp = Math.max(0, Math.min(SCROLL_TURN, -r.top / step));
+  if (Math.abs(sp - spLast) > .0004){ lastInput = now; spLast = sp; }
+  offs += (offT - offs) * (1 - Math.exp(-dt * (dragging ? 30 : 11)));
+  if (Math.abs(offT - offs) < .0004) offs = offT;
+  const pos = sp + offs;
+  const spread = smooth((vh - r.top) / (vh * .85));
+  if (last === null || Math.abs(pos - last) > .0002 || spread !== spreadLast){
+    last = pos; spreadLast = spread;
+    RC.forEach((c, i) => place(c, circ(i - pos), spread));
+    const ai = mod(Math.round(pos));
+    if (ai !== activeI){
+      if (activeI >= 0){ RC[activeI].el.tabIndex = -1; RC[activeI].el.classList.remove('is-front'); }
+      RC[ai].el.tabIndex = 0; RC[ai].el.classList.add('is-front');
+      activeI = ai;
+      $cur.textContent = pad(ai + 1);
+    }
+    $bar.style.transform = `translate3d(${(trackW * mod(pos) / N).toFixed(1)}px,0,0)`;
+    // the name is up whenever a photo is facing you, and steps aside while the stack is moving
+    const front = spread > .6 && Math.abs(circ(pos - ai)) < .12 ? ai : -1;
+    if (front !== shownI){
+      shownI = front;
+      if (front >= 0){ placeName(); $name.classList.add('is-on'); } else $name.classList.remove('is-on');
+    }
+  }
+  // settle on the nearest photo once everything stops
+  if (!dragging && !touching && now - lastInput > 170){
+    const target = sp + offT, near = Math.round(target);
+    if (Math.abs(target - near) > .002) offT = near - sp;
+  }
+}
+
+/* sideways swipes turn the circle and never move the page; downward scrolling is left alone */
+let axis = null, axisT = 0;
+$pin.addEventListener('wheel', e => {
+  if (e.ctrlKey || root.classList.contains('rm')) return;
+  const now = performance.now(), ax = Math.abs(e.deltaX), ay = Math.abs(e.deltaY);
+  if (now - axisT > 140) axis = null;
+  axisT = now;
+  if (!axis && (ax > 1 || ay > 1)) axis = ax > ay ? 'x' : 'y';
+  if (axis !== 'x' || !pinned($roster.getBoundingClientRect())) return;
+  e.preventDefault(); e.stopPropagation();
+  offT += e.deltaX * (e.deltaMode === 1 ? 16 : 1) / (W * .6);
+  lastInput = now;
+}, { passive: false, capture: true });
+
+/* clicking a strip brings that photo forward */
+let dragged = false;
+$stage.addEventListener('click', e => {
+  if (dragged){ dragged = false; return; }
+  const b = e.target.closest('.rc');
+  if (!b || root.classList.contains('rm')) return;
+  const i = +b.dataset.i, r = $roster.getBoundingClientRect(), ok = pinned(r);
+  if (ok && i === activeI) return;
+  const landing = r.top > 1 ? 0 : r.bottom < innerHeight - 1 ? SCROLL_TURN : sp;
+  offT += circ(i - (landing + offT));
+  lastInput = performance.now();
+  if (!ok) scrollToY(topOfRoster() + landing * step, .9);
+});
+
+/* drag sideways to turn the circle; a quick flick carries on a little */
+let dragX = 0, dragOff = 0, dragPointer = null, vel = 0, velT = 0, velOff = 0;
+$pin.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || root.classList.contains('rm')) return;
+  dragPointer = e.pointerId; dragX = e.clientX; dragOff = offT; dragged = false;
+  vel = 0; velT = performance.now(); velOff = offT;
+});
+addEventListener('pointermove', e => {
+  if (e.pointerId !== dragPointer) return;
+  const dx = e.clientX - dragX;
+  if (!dragged && Math.abs(dx) > 6){ dragged = true; dragging = true; $pin.classList.add('is-drag'); }
+  if (!dragged) return;
+  offT = dragOff - dx / (W * .55);
+  const now = performance.now(), dt = (now - velT) / 1000;
+  if (dt > .012){ vel = vel * .4 + ((offT - velOff) / dt) * .6; velT = now; velOff = offT; }
+  lastInput = now;
+});
+const endDrag = e => {
+  if (e.pointerId !== dragPointer) return;
+  dragPointer = null; dragging = false; $pin.classList.remove('is-drag');
+  if (dragged){
+    if (performance.now() - velT < 90) offT = Math.round(sp + offT + Math.max(-3, Math.min(3, vel * .2))) - sp;
+    setTimeout(() => { dragged = false; }, 0);
+  }
+};
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+
+addEventListener('keydown', e => {
+  if (!lenis || !pinned($roster.getBoundingClientRect())) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+    e.preventDefault();
+    offT = Math.round(sp + offT) + (e.key === 'ArrowRight' ? 1 : -1) - sp;
+    lastInput = performance.now();
+  }
+});
+
+/* ── Smooth scroll + scroll-linked scenes ───────────────────── */
+let lenis = null;
+const scrollToY = (y, duration = 1.6) => lenis ? lenis.scrollTo(y, { duration }) : scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const id = a.getAttribute('href'), t = id === '#top' ? document.body : $(id);
+  if (!t) return; e.preventDefault();
+  scrollToY(id === '#top' ? 0 : t.getBoundingClientRect().top + scrollY);
+});
+
+if (!reduce && window.gsap && window.ScrollTrigger){
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
+  if (window.Lenis){
+    lenis = new Lenis({ lerp: .09 });   // sideways swipes are handled by the stack, not the page
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    if (root.classList.contains('is-loading')) lenis.stop();   // loader.js restarts it
+  }
+  layout();
+  gsap.ticker.add(tick);
+
+  // hero: the title lifts away while the dots zoom apart (assets/dots.js reads the scroll itself)
+  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: true } })
+    // explicit start values: the entrance may still be running when the first scroll arrives
+    .fromTo('.h-title', { y: 0, opacity: 1 }, { y: () => -innerHeight * .08, opacity: 0, ease: 'none', duration: .5, immediateRender: false }, 0)
+    .fromTo('.h-foot', { opacity: 1 }, { opacity: 0, ease: 'none', duration: .16, immediateRender: false }, 0)
+    .to({}, { duration: .5 }, .5);
+
+  // the big word holds until the roster has risen over it, then bows out
+  gsap.fromTo('.b-text', { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false,
+    scrollTrigger: { trigger: '#squad', start: 'top 70%', end: 'top 34%', scrub: true } });
+  gsap.fromTo('.r-title', { opacity: 0, y: 26 }, { opacity: 1, y: 0, ease: 'none',
+    scrollTrigger: { trigger: '#squad', start: 'top 34%', end: 'top 2%', scrub: true } });
+
+  // slab: the frame opens to full bleed around the film
+  gsap.timeline({ scrollTrigger: { trigger: '.slab', start: 'top top', end: 'bottom bottom', scrub: true } })
+    .fromTo('.slab-fig', { clipPath: innerWidth < 900 ? 'inset(22% 8% 22% 8%)' : 'inset(16% 24% 16% 24%)' },
+                         { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', duration: .62, immediateRender: false }, 0)
+    .to('.slab-fig video', { scale: 1, ease: 'none', duration: .62 }, 0)
+    .to({}, { duration: .2 })
+    // the film melts away before the page moves on, so it never leaves an edge behind
+    .to('.slab-fig', { opacity: 0, ease: 'none', duration: .18 })
+    .to('.slab-ui', { opacity: 0, ease: 'none', duration: .1 }, '<');
+
+  let rw = innerWidth;
+  addEventListener('resize', () => { if (innerWidth === rw && innerWidth < 900) return; rw = innerWidth; layout(); ScrollTrigger.refresh(); });
+  addEventListener('load', () => ScrollTrigger.refresh());
+} else {
+  // reduced motion (or no CDN): static page, everything in flow
+  root.classList.add('rm');
+    RC.forEach(c => { c.el.tabIndex = 0; c.el.insertAdjacentHTML('beforeend', `<span class="r-name">${nameHTML(c.card)}</span>`); });
+}
+const $film = $('#m-film');
+/* Pause / play: freezes the dot field, the flow lines and the film (the scroll-driven parts still follow the scroll).
+   Remembered for this browser. Hidden when the system already asks for reduced motion. */
+window.siteMotion = { paused: false };
+const $motion = $('#motion-btn');
+function setMotion(paused, save){
+  siteMotion.paused = paused;
+  root.classList.toggle('motion-off', paused);
+  $motion.firstChild.textContent = paused ? 'Play' : 'Pause';
+  $motion.setAttribute('aria-label', paused ? 'Play background motion' : 'Pause background motion');
+  if ($film){ if (paused) $film.pause(); else if (filmSeen){ const p = $film.play(); if (p) p.catch(() => {}); } }
+  if (save){ try { localStorage.setItem('cfc-motion', paused ? 'off' : 'on'); } catch (e) {} }
+}
+let filmSeen = false;
+if (reduce) root.classList.add('rm-motion');
+else {
+  let saved = null; try { saved = localStorage.getItem('cfc-motion'); } catch (e) {}
+  setMotion(saved === 'off', false);
+  $motion.addEventListener('click', () => setMotion(!siteMotion.paused, true));
+}
+if ($film){
+  if (reduce){ $film.removeAttribute('autoplay'); $film.pause(); }
+  else {
+    if (siteMotion.paused) $film.removeAttribute('autoplay');
+    new IntersectionObserver(es => {
+      filmSeen = es[0].isIntersecting;
+      if (filmSeen && !siteMotion.paused){ const p = $film.play(); if (p) p.catch(() => {}); } else $film.pause();
+    }, { threshold: .05 }).observe($film);
+  }
+}
+document.fonts && document.fonts.ready.then(() => { shownI >= 0 && placeName(); window.ScrollTrigger && ScrollTrigger.refresh(); });
+</script>
+</body>
+</html>
