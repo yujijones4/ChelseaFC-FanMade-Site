@@ -159,7 +159,8 @@ html.hero-in .h-foot{animation:fade 1.2s var(--ease) backwards 1.5s}
 .r-prog i{position:absolute;top:0;bottom:0;left:0;width:calc(100% / var(--cards,20));background:var(--gold)}
 
 /* ── Honours: one long chapter per trophy, on the shared canvas (assets/honours.js) ── */
-.honours{position:relative;height:calc(100svh + 3 * 300svh + 280svh);z-index:3}
+/* each chapter is 180svh of scroll plus --ph svh for its photographs to slide past; 280svh for the crumple */
+.honours{--ph:300;position:relative;height:calc(100svh + 3 * (180svh + var(--ph) * 1svh) + 280svh);z-index:3}
 .hn-pin{position:sticky;top:0;height:100svh;overflow:hidden}
 .hn-chapters{position:absolute;inset:0}
 .hc{position:absolute;inset:0;overflow:hidden;visibility:hidden;color:var(--text)}
@@ -238,6 +239,7 @@ footer .link{font-size:var(--text-label);padding:14px 0;margin:-14px 0}
   .cr{width:auto}
 }
 @media (max-width:899px){
+  .honours{--ph:150}
   .nav-r .hide-s{display:none}
   .nav-r{gap:18px}
   .h-title{font-size:min(12.4vw,5.25rem);bottom:112px}
@@ -351,7 +353,7 @@ html.is-loading{overflow:hidden}
       <h2 class="r-title" id="r-title">Meet the Men in Blue</h2>
       <div class="r-stage" id="r-stage"></div>
       <div class="r-foot" aria-hidden="true">
-        <p class="label hide-s">(01) &nbsp;The squad</p>
+        <p class="label hide-s">The squad</p>
         <p class="label r-count"><b class="gold" id="r-cur">01</b> <span class="dim">/ <span id="r-tot">18</span></span></p>
       </div>
       <div class="r-prog" aria-hidden="true"><i id="r-bar"></i></div>
@@ -370,7 +372,7 @@ html.is-loading{overflow:hidden}
         </video>
       </figure>
       <div class="slab-ui">
-        <div class="row"><p class="label">(02) &nbsp;Matchday</p><p class="label">London SW6</p></div>
+        <div class="row"><p class="label">Matchday</p><p class="label">London SW6</p></div>
       </div>
     </div>
   </section>
@@ -383,7 +385,7 @@ html.is-loading{overflow:hidden}
       <div class="hn-chapters" aria-hidden="true"></div>
       <div class="hn-finale" aria-label="Full time">
         <div class="hn-fhead">
-          <p class="label">(03) &nbsp;Full time</p>
+          <p class="label">Full time</p>
           <h2 class="hn-title">London is <span class="blue">Blue</span></h2>
         </div>
         <figure class="hn-photo"><img src="assets/scenes/squad.jpg?v=2" srcset="assets/scenes/squad-sm.jpg?v=2 760w, assets/scenes/squad.jpg?v=2 1920w" sizes="100vw" alt="The 2026/27 Chelsea first-team squad and staff posed in three rows outside the training ground" loading="lazy"></figure>
@@ -395,7 +397,7 @@ html.is-loading{overflow:hidden}
 
   <section class="c-sec" aria-labelledby="c-title">
   <div class="c-head">
-    <h2 class="label" id="c-title">(04) &nbsp;The crests, 1905–2026</h2>
+    <h2 class="label" id="c-title">The crests, 1905–2026</h2>
     <p class="label dim"><span class="hint-hover">Hover over a crest to open it</span><span class="hint-touch">Tap a crest to open it</span></p>
   </div>
   <div class="c-row">
@@ -421,10 +423,10 @@ html.is-loading{overflow:hidden}
 
 <!-- The loader runs after <main> exists so its push can slide the page in beneath it. -->
 <script src="assets/loader.js?v=14"></script>
-<script src="assets/scene.js?v=1"></script>
+<script src="assets/scene.js?v=2"></script>
 <script src="assets/flow.js?v=5"></script>
 <script src="assets/dots.js?v=10"></script>
-<script src="assets/honours.js?v=21"></script>
+<script src="assets/honours.js?v=22"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
@@ -441,13 +443,13 @@ const CARDS = [
   {file:'05-lacroix',   w:1800, focus:'70% 50%', who:[['Maxence Lacroix',5,'France']],    at:[.66,.2]},
   {file:'06-colwill',   w:1800, focus:'55% 50%', who:[['Levi Colwill',6,'England']],       at:[.63,.24]},
   {file:'07-neto',      w:1800, focus:'50% 50%', who:[['Pedro Neto',7,'Portugal']],         at:[.46,.2], side:'l'},
-  {file:'08-fernandez', w:1800, focus:'20% 50%', who:[['Enzo Fernández',8,'Argentina']],     at:[.33,.3], side:'l'},
   {file:'09-joao-pedro', w:1800, focus:'62% 50%', who:[['João Pedro',9,'Brazil']],         at:[.5,.16], side:'l'},
   {file:'10-palmer',    w:1800, focus:'40% 50%', who:[['Cole Palmer',10,'England']],        at:[.7,.655]},
   {file:'14-henderson', w:1800, focus:'25% 50%', who:[['Jordan Henderson',14,'England']],   at:[.56,.2]},
   {file:'17-rogers',    w:1400, focus:'46% 50%', who:[['Morgan Rogers',17,'England']],      at:[.61,.11]},
   {file:'18-welbeck',   w:1800, focus:'75% 50%', who:[['Danny Welbeck',18,'England']],      at:[.755,.42], fs:.84},
   {file:'21-hato',      w:1800, focus:'55% 50%', who:[['Jorrel Hato',21,'Netherlands']],        at:[.62,.26]},
+  {file:'22-emegha',    w:1800, focus:'66% 50%', who:[['Emmanuel Emegha',22,'Netherlands']], at:[.55,.17], side:'l'},
   {file:'24-james-a',   w:1800, focus:'30% 50%', who:[['Reece James',24,'England']],        at:[.6,.22]},
   {file:'25-caicedo-49-garnacho', w:1800, focus:'55% 50%', who:[['Moisés Caicedo',25,'Ecuador',{at:[.235,.45],side:'l',fs:.8}],['Alejandro Garnacho',49,'Argentina',{at:[.665,.2],fs:.82}]]},
   {file:'34-acheampong',w:1800, focus:'50% 50%', who:[['Josh Acheampong',34,'England']],    at:[.56,.15]},

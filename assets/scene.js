@@ -6,6 +6,19 @@
   const root = document.documentElement, sec = document.getElementById('honours');
   if (!sec) return;
   const PAPER_SPAN = 280 / 300, N = 3;   // matches .honours in index.html
+
+  /* Scroll → position. Each chapter runs 0 → 1, but its scroll isn't even: the photographs (0.36 → 0.76) get
+     --ph svh of scroll so they glide past slowly, and the rest keeps 300svh per unit. Shared with assets/honours.js. */
+  const PRE = 108, POST = 72, PAPER = 280;   // svh before the photos, after them, and for the crumple
+  let PH = 300;
+  const readPH = () => { const v = parseFloat(getComputedStyle(sec).getPropertyValue('--ph')); PH = v > 0 ? v : 120; };
+  readPH(); addEventListener('resize', readPH);
+  window.honoursPos = (r, vh) => {
+    const CH = PRE + PH + POST, s = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh))) * (N * CH + PAPER);
+    if (s >= N * CH) return N + (s - N * CH) / 300;
+    const i = Math.min(N - 1, Math.floor(s / CH)), u = s - i * CH;
+    return i + (u < PRE ? u / 300 : u < PRE + PH ? .36 + (u - PRE) / PH * .4 : .76 + (u - PRE - PH) / 300);
+  };
   const MIDNIGHT = ['#07122B', '#0B1A3C'], ROYAL = ['#034694', '#0A5BBF'], NAVY = ['#091230', '#17265E'], IVORY = ['#EFE9DC', '#FBF7EE'];
   // [position, wall colour, glow in the middle]. Navy passes through soft blues on the way to ivory, never grey
   const COLOURS = [
@@ -46,7 +59,7 @@
   let wall = '', glow = '', ink = false;
   function update(){
     const r = sec.getBoundingClientRect(), vh = innerHeight;
-    const t = r.top > 0 ? -r.top / vh : Math.min(1, -r.top / Math.max(1, r.height - vh)) * (N + PAPER_SPAN);
+    const t = r.top > 0 ? -r.top / vh : window.honoursPos(r, vh);
     const [w, g] = colourAt(t), W = css(w), G = css(g);
     if (W !== wall){ wall = W; root.style.setProperty('--wall', W); }
     if (G !== glow){ glow = G; root.style.setProperty('--glow', G); }

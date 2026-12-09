@@ -264,7 +264,7 @@
     const r = sec.getBoundingClientRect(), vh = innerHeight, vw = innerWidth;
     if (r.top > vh || r.bottom < 0 || document.hidden){ setField(1); setNavOff(false); return; }
     const t = reduce ? 0 : now / 1000;
-    const J = clamp01(-r.top / Math.max(1, r.height - vh)) * (N + PAPER_SPAN), G = Math.min(J, N), P = clamp01((J - N) / PAPER_SPAN);
+    const J = window.honoursPos ? window.honoursPos(r, vh) : clamp01(-r.top / Math.max(1, r.height - vh)) * (N + PAPER_SPAN), G = Math.min(J, N), P = clamp01((J - N) / PAPER_SPAN);
     const live = paper && !reduce;                        // the paper can run; otherwise this is a plain fade
     const handed = P >= .05, overOut = win(P, 0, .05);
     let quiet = 0, under = false;
